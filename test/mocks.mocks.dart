@@ -386,6 +386,12 @@ class MockWallpaperService extends _i1.Mock implements _i11.WallpaperService {
       );
 
   @override
+  bool get removeAppIconLiquidGlass => (super.noSuchMethod(
+    Invocation.getter(#removeAppIconLiquidGlass),
+    returnValue: false,
+  ) as bool);
+
+  @override
   bool get hasListeners =>
       (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
           as bool);
@@ -816,6 +822,14 @@ class MockSettingsService extends _i1.Mock implements _i12.SettingsService {
     returnValue: _i4.Future<void>.value(),
     returnValueForMissingStub: _i4.Future<void>.value(),
   ) as _i4.Future<void>);
+
+  @override
+  _i4.Future<void> setRemoveAppIconLiquidGlass(bool? value) =>
+      (super.noSuchMethod(
+        Invocation.method(#setRemoveAppIconLiquidGlass, [value]),
+        returnValue: _i4.Future<void>.value(),
+        returnValueForMissingStub: _i4.Future<void>.value(),
+      ) as _i4.Future<void>);
 
   @override
   _i4.Future<void> setPicsumBlur(int? value) => (super.noSuchMethod(
