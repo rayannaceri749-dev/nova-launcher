@@ -256,7 +256,10 @@ class _NovaQuickCircle extends StatelessWidget {
               border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
               gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xAAFFFFFF), Color(0x102B8DFF)]),
             ),
-            child: Icon(icon, size: 21, color: Colors.white),
+            child: IconTheme.merge(
+              data: const IconThemeData(color: Colors.white),
+              child: Icon(icon, size: 21),
+            ),
           ),
         ),
       ),
