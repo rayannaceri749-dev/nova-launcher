@@ -254,7 +254,7 @@ void main() {
     );
 
     await tester.tap(find.byTooltip("Nova Apps"));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text("Todas las aplicaciones"), findsOneWidget);
     expect(find.text("Alpha"), findsOneWidget);
@@ -270,13 +270,13 @@ void main() {
     );
 
     await tester.enterText(find.byType(TextField), "bet");
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text("Alpha"), findsNothing);
     expect(find.text("Beta"), findsOneWidget);
     expect(find.text("Zeta"), findsNothing);
 
     await tester.tap(find.text("Beta"));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     verify(appsService.launchApp(beta)).called(1);
     expect(find.text("Todas las aplicaciones"), findsNothing);
   });
