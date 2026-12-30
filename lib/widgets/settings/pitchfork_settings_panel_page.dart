@@ -25,8 +25,20 @@ import 'package:flauncher/widgets/settings/tv_inputs_panel_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-class PitchforkSettingsPanelPage extends StatelessWidget {
+class PitchforkSettingsPanelPage extends StatefulWidget {
   static const String routeName = "pitchfork_settings_panel";
+
+  @override
+  State<PitchforkSettingsPanelPage> createState() => _PitchforkSettingsPanelPageState();
+}
+
+class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage> {
+  String _searchQuery = "";
+
+  bool _matches(String title, String subtitle) {
+    final query = _searchQuery.trim().toLowerCase();
+    return query.isEmpty || title.toLowerCase().contains(query) || subtitle.toLowerCase().contains(query);
+  }
 
   Widget _heading(BuildContext context, String title) => Padding(
     padding: const EdgeInsets.fromLTRB(10, 12, 10, 5),
@@ -59,18 +71,58 @@ class PitchforkSettingsPanelPage extends StatelessWidget {
         children: [
           Text("Ajustes de Nova Launcher",
             style: Theme.of(context).textTheme.titleLarge),
-          _heading(context, "Dispositivo y mando"),
-          _action(context, Icons.settings_input_hdmi, "Entradas de TV",
-            "Configura los accesos a HDMI y otras entradas",
-            () => Navigator.of(context).pushNamed(TvInputsPanelPage.routeName)),
-          _action(context, Icons.home_outlined, "Botón Inicio",
-            "Configura Nova como destino del botón Inicio",
-            () => context.read<AppsService>().openAccessibilitySettings()),
-          _action(context, Icons.gamepad_outlined, "Botones del mando",
-            "Asigna botones del mando a tus aplicaciones",
-            () => Navigator.of(context).pushNamed(ButtonMappingPanelPage.routeName)),
-          _heading(context, "Apariencia"),
-          Card(
+          const SizedBox(height: 12),
+          TextField(
+            autofocus: false,
+            textInputAction: TextInputAction.search,
+            onChanged: (value) => setState(() => _searchQuery = value),
+            decoration: InputDecoration(
+              hintText: "Buscar ajustes…",
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _searchQuery.isEmpty ? null : IconButton(
+                tooltip: "Borrar búsqueda",
+                onPressed: () => setState(() => _searchQuery = ""),
+                icon: const Icon(Icons.close),
+              ),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+              ),
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (_searchQuery.isEmpty ||
+              _matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas") ||
+              _matches("Botón Inicio", "Configura Nova como destino del botón Inicio") ||
+              _matches("Botones del mando", "Asigna botones del mando a tus aplicaciones"))
+            _heading(context, "Dispositivo y mando"),
+          if (_matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas"))
+            _action(context, Icons.settings_input_hdmi, "Entradas de TV",
+              "Configura los accesos a HDMI y otras entradas",
+              () => Navigator.of(context).pushNamed(TvInputsPanelPage.routeName)),
+          if (_matches("Botón Inicio", "Configura Nova como destino del botón Inicio"))
+            _action(context, Icons.home_outlined, "Botón Inicio",
+              "Configura Nova como destino del botón Inicio",
+              () => context.read<AppsService>().openAccessibilitySettings()),
+          if (_matches("Botones del mando", "Asigna botones del mando a tus aplicaciones"))
+            _action(context, Icons.gamepad_outlined, "Botones del mando",
+              "Asigna botones del mando a tus aplicaciones",
+              () => Navigator.of(context).pushNamed(ButtonMappingPanelPage.routeName)),
+          if (_searchQuery.isEmpty ||
+              _matches("Formato de 24 horas", "Muestra la hora en formato 00:00") ||
+              _matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones") ||
+              _matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales"))
+            _heading(context, "Apariencia"),
+          if (_matches("Formato de 24 horas", "Muestra la hora en formato 00:00"))
+            Card(
             child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
               secondary: const Icon(Icons.schedule),
@@ -81,7 +133,8 @@ class PitchforkSettingsPanelPage extends StatelessWidget {
               dense: true,
             ),
           ),
-          Card(
+          if (_matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones"))
+            Card(
             child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
               secondary: const Icon(Icons.auto_awesome),
@@ -92,7 +145,8 @@ class PitchforkSettingsPanelPage extends StatelessWidget {
               dense: true,
             ),
           ),
-          Card(
+          if (_matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales"))
+            Card(
             child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
               secondary: const Icon(Icons.blur_off),
@@ -103,13 +157,33 @@ class PitchforkSettingsPanelPage extends StatelessWidget {
               dense: true,
             ),
           ),
-          _heading(context, "Copia de seguridad"),
-          _action(context, Icons.backup_outlined, "Guardar ajustes",
-            "Guarda tus preferencias y categorías en Descargas",
-            () => _backup(context)),
-          _action(context, Icons.restore_outlined, "Restaurar ajustes",
-            "Recupera una copia de seguridad anterior",
-            () => _restore(context)),
+          if (_searchQuery.isEmpty ||
+              _matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas") ||
+              _matches("Restaurar ajustes", "Recupera una copia de seguridad anterior"))
+            _heading(context, "Copia de seguridad"),
+          if (_matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas"))
+            _action(context, Icons.backup_outlined, "Guardar ajustes",
+              "Guarda tus preferencias y categorías en Descargas",
+              () => _backup(context)),
+          if (_matches("Restaurar ajustes", "Recupera una copia de seguridad anterior"))
+            _action(context, Icons.restore_outlined, "Restaurar ajustes",
+              "Recupera una copia de seguridad anterior",
+              () => _restore(context)),
+          if (_searchQuery.isNotEmpty &&
+              ![
+                _matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas"),
+                _matches("Botón Inicio", "Configura Nova como destino del botón Inicio"),
+                _matches("Botones del mando", "Asigna botones del mando a tus aplicaciones"),
+                _matches("Formato de 24 horas", "Muestra la hora en formato 00:00"),
+                _matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones"),
+                _matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales"),
+                _matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas"),
+                _matches("Restaurar ajustes", "Recupera una copia de seguridad anterior"),
+              ].any((matches) => matches))
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text("No se encontraron ajustes"),
+            ),
         ],
       ),
     ),
