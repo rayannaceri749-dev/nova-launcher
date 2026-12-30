@@ -42,9 +42,9 @@ class FLauncherAboutDialog extends StatelessWidget {
         Text("© 2021 Étienne Fesser\n© 2026 Yoram van de Velde", style: mutedStyle),
         const SizedBox(height: 24),
         RichText(text: TextSpan(style: textStyle, children: [
-          const TextSpan(text: "Nova Launcher es un launcher de código abierto para Android TV, basado en PitchforkLauncher.\nCódigo original disponible en "),
+          const TextSpan(text: "Nova Launcher es un launcher de código abierto para Android TV.\nInformación del proyecto base y su código fuente: "),
           TextSpan(text: "https://github.com/yoramvandevelde/pitchforklauncher", style: underlined),
-          const TextSpan(text: ".\n\nEl proyecto original se basa en FLauncher, creado por Étienne Fesser. Gracias a sus autores por el trabajo y la base del proyecto.\nProyecto original: "),
+          const TextSpan(text: ".\n\nNova Launcher conserva las atribuciones del proyecto PitchforkLauncher y de FLauncher, creado por Étienne Fesser. Gracias a sus autores por el trabajo y la base del proyecto.\nProyecto original: "),
           TextSpan(text: "https://gitlab.com/flauncher/flauncher", style: underlined),
           const TextSpan(text: ".\n\n"),
           const TextSpan(text: "Licencia: GNU General Public License v3.0 (GPL-3.0)."),
