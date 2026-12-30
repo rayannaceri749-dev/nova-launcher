@@ -148,12 +148,70 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                 onTap: () => _onPressed(context, null),
                 onLongPress: () => _onLongPress(context, null),
                 child: widget.application.banner != null
-                    ? Ink.image(
-                        image: _cachedImage(
-                          context,
-                          widget.application.banner!,
-                        ),
-                        fit: BoxFit.cover,
+                    ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Ink.image(
+                            image: _cachedImage(
+                              context,
+                              widget.application.banner!,
+                            ),
+                            fit: BoxFit.cover,
+                          ),
+                          if (widget.application.icon != null)
+                            Positioned(
+                              left: 10,
+                              top: 10,
+                              child: IgnorePointer(
+                                child: Selector<SettingsService, bool>(
+                                  selector: (_, service) =>
+                                      service.removeAppIconLiquidGlass,
+                                  builder: (context, removeGlass, _) => Container(
+                                    width: 54,
+                                    height: 54,
+                                    padding: EdgeInsets.all(removeGlass ? 0 : 6),
+                                    decoration: removeGlass
+                                        ? null
+                                        : BoxDecoration(
+                                            borderRadius: BorderRadius.circular(13),
+                                            color: const Color(0x663B8BD2),
+                                            border: Border.all(
+                                              color: Colors.white.withValues(alpha: 0.30),
+                                            ),
+                                            gradient: const LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [
+                                                Color(0x66FFFFFF),
+                                                Color(0x222B8DFF),
+                                                Color(0x33205088),
+                                              ],
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(alpha: 0.18),
+                                                blurRadius: 8,
+                                                offset: const Offset(0, 3),
+                                              ),
+                                            ],
+                                          ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(
+                                        removeGlass ? 0 : 8,
+                                      ),
+                                      child: Image(
+                                        image: _cachedImage(
+                                          context,
+                                          widget.application.icon!,
+                                        ),
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       )
                     : Padding(
                         padding: EdgeInsets.all(8),
