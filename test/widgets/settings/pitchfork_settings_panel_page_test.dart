@@ -49,6 +49,7 @@ void main() {
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.byKey(Key("TvInputsPanelPage")), findsOneWidget);
@@ -64,6 +65,7 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     verify(appsService.openAccessibilitySettings());
@@ -77,6 +79,7 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -99,6 +102,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     verify(settingsService.setUse24HourTimeFormat(true));
@@ -114,6 +118,7 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -149,17 +154,18 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    expect(find.text("Back up settings?"), findsOneWidget);
+    expect(find.text("¿Guardar una copia?"), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
     verify(backupService.exportSettings());
-    expect(find.text("Backed up"), findsOneWidget);
+    expect(find.text("Copia guardada"), findsOneWidget);
   });
 
   testWidgets("'Backup' can be cancelled from the confirmation dialog", (
@@ -187,17 +193,18 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    expect(find.text("Back up settings?"), findsOneWidget);
+    expect(find.text("¿Guardar una copia?"), findsOneWidget);
 
     // Cancel is already focused because of autofocus.
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
     verifyNever(backupService.exportSettings());
-    expect(find.text("Back up settings?"), findsNothing);
+    expect(find.text("¿Guardar una copia?"), findsNothing);
   });
 
   testWidgets("'Restore' calls SettingsBackupService after confirmation", (
@@ -226,17 +233,18 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    expect(find.text("Restore settings?"), findsOneWidget);
+    expect(find.text("¿Restaurar los ajustes?"), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
     verify(backupService.importSettings());
-    expect(find.text("Restored"), findsOneWidget);
+    expect(find.text("Restauración completada"), findsOneWidget);
   });
 
   testWidgets("'Restore' can be cancelled from the confirmation dialog", (
@@ -265,17 +273,18 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    expect(find.text("Restore settings?"), findsOneWidget);
+    expect(find.text("¿Restaurar los ajustes?"), findsOneWidget);
 
     // Cancel is already focused because of autofocus.
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
     verifyNever(backupService.importSettings());
-    expect(find.text("Restore settings?"), findsNothing);
+    expect(find.text("¿Restaurar los ajustes?"), findsNothing);
   });
 
   testWidgets(
@@ -307,11 +316,12 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
 
-      expect(find.text("Back up settings?"), findsNothing);
-      expect(find.text('Needs "All files access"'), findsOneWidget);
+      expect(find.text("¿Guardar una copia?"), findsNothing);
+      expect(find.text("Permiso de almacenamiento necesario"), findsOneWidget);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -349,12 +359,13 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
 
-      expect(find.text("Back up settings?"), findsNothing);
-      expect(find.text('Needs "All files access"'), findsNothing);
-      expect(find.text("Not supported"), findsOneWidget);
+      expect(find.text("¿Guardar una copia?"), findsNothing);
+      expect(find.text("Permiso de almacenamiento necesario"), findsNothing);
+      expect(find.text("Función no compatible"), findsOneWidget);
 
       verifyNever(backupService.openStoragePermissionSettings());
       verifyNever(backupService.exportSettings());
