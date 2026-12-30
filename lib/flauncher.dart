@@ -246,13 +246,31 @@ class _NovaQuickGroup extends StatelessWidget {
   Widget _groupAction(IconData icon, String tooltip, VoidCallback action) =>
       Tooltip(
         message: tooltip,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: action,
-          child: SizedBox(
-            width: 44,
-            height: 42,
-            child: Icon(icon, color: Colors.white, size: 21),
+        child: Focus(
+          canRequestFocus: true,
+          child: Builder(
+            builder: (context) {
+              final focused = Focus.of(context).hasFocus;
+              return InkWell(
+                canRequestFocus: true,
+                focusColor: Colors.transparent,
+                customBorder: const CircleBorder(),
+                onTap: action,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 100),
+                  width: 44,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: focused ? Colors.white : Colors.transparent,
+                      width: focused ? 3.5 : 0,
+                    ),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 21),
+                ),
+              );
+            },
           ),
         ),
       );
