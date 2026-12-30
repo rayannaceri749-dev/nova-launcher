@@ -128,6 +128,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
                       .withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(18),
                   child: InkWell(
+                    autofocus: true,
                     borderRadius: BorderRadius.circular(18),
                     onTap: _openSearchDialog,
                     child: Padding(
