@@ -210,9 +210,7 @@ void main() {
 
     // The page, Wi-Fi, Android settings, and Nova Apps shortcuts are traversed
     // before reaching the Nova settings button.
-    for (var i = 0; i < 7; i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
 
@@ -846,7 +844,7 @@ void main() {
     expect(Focus.of(tv1!).hasFocus, isTrue);
 
     // Traverse the page pill, Wi-Fi, and Android shortcuts before Nova settings.
-    for (var i = 0; i < 7; i++) {
+    for (var i = 0; i < 6; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     }
 
