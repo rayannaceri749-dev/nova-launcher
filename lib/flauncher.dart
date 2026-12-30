@@ -25,10 +25,10 @@ import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
+import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/nova_app_drawer.dart';
 import 'package:flauncher/widgets/nova_dashboard_page.dart';
 import 'package:flauncher/widgets/nova_screensaver_view.dart';
-import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/time_widget.dart';
 import 'package:flauncher/widgets/tv_input_trigger.dart';
@@ -138,8 +138,10 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
       barrierLabel: 'Cerrar Nova Apps',
       barrierColor: Colors.black.withValues(alpha: 0.18),
       transitionDuration: const Duration(milliseconds: 230),
-      pageBuilder: (context, animation, secondaryAnimation) =>
-          const NovaAppDrawer(),
+      pageBuilder: (context, animation, secondaryAnimation) => const Material(
+        color: Colors.transparent,
+        child: NovaAppDrawer(),
+      ),
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         final curvedAnimation = CurvedAnimation(
           parent: animation,
