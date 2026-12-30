@@ -48,7 +48,6 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
@@ -69,10 +68,7 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _tapSetting(tester, "Entradas de TV");
     expect(find.byKey(Key("TvInputsPanelPage")), findsOneWidget);
   });
 
@@ -84,11 +80,7 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _tapSetting(tester, "Botón Inicio");
     verify(appsService.openAccessibilitySettings());
   });
 
@@ -100,12 +92,7 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _tapSetting(tester, "Botones del mando");
     expect(find.byKey(Key("ButtonMappingPanelPage")), findsOneWidget);
   });
 
@@ -119,13 +106,7 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _tapSetting(tester, "Formato de 24 horas");
     verify(settingsService.setUse24HourTimeFormat(true));
   });
 
@@ -139,14 +120,7 @@ void main() {
 
     await _pumpWidgetWithProviders(tester, settingsService, appsService);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    await _tapSetting(tester, "Animación de selección");
     verify(settingsService.setAppHighlightAnimationEnabled(false));
   });
 
@@ -170,8 +144,6 @@ void main() {
     );
 
     await _tapSetting(tester, "Guardar ajustes");
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
 
     expect(find.text("¿Guardar una copia?"), findsOneWidget);
 
@@ -203,8 +175,6 @@ void main() {
     );
 
     await _tapSetting(tester, "Guardar ajustes");
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
 
     expect(find.text("¿Guardar una copia?"), findsOneWidget);
 
@@ -236,8 +206,6 @@ void main() {
     );
 
     await _tapSetting(tester, "Restaurar ajustes");
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
 
     expect(find.text("¿Restaurar los ajustes?"), findsOneWidget);
 
@@ -269,8 +237,6 @@ void main() {
     );
 
     await _tapSetting(tester, "Restaurar ajustes");
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
 
     expect(find.text("¿Restaurar los ajustes?"), findsOneWidget);
 
