@@ -816,6 +816,7 @@ Future<void> _pumpWidgetWithProviders(
   SettingsService settingsService,
 ) async {
   when(wallpaperService.wallpaperVersion).thenReturn(0);
+  when(settingsService.removeAppIconLiquidGlass).thenReturn(false);
   await tester.pumpWidget(
     MultiProvider(
       providers: [
