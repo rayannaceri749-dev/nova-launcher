@@ -25,6 +25,7 @@ import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
+import 'package:flauncher/widgets/nova_app_drawer.dart';
 import 'package:flauncher/widgets/nova_dashboard_page.dart';
 import 'package:flauncher/widgets/nova_screensaver_view.dart';
 import 'package:flauncher/widgets/category_row.dart';
@@ -129,6 +130,35 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
     if (mounted) _startInactivityTimer();
   }
 
+  Future<void> _openAppDrawer(BuildContext context) async {
+    _inactivityTimer?.cancel();
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Cerrar Nova Apps',
+      barrierColor: Colors.black.withValues(alpha: 0.18),
+      transitionDuration: const Duration(milliseconds: 230),
+      pageBuilder: (context, animation, secondaryAnimation) =>
+          const NovaAppDrawer(),
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curvedAnimation = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curvedAnimation,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.96, end: 1.0).animate(
+              curvedAnimation,
+            ),
+            child: child,
+          ),
+        );
+      },
+    );
+    if (mounted) _startInactivityTimer();
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -197,6 +227,13 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
       _NovaQuickGroup(
         onWifiPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openWifiSettings'),
         onSystemPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openSettings'),
+      ),
+      const SizedBox(width: 8),
+      _NovaQuickCircle(
+        icon: Icons.apps_outlined,
+        tooltip: 'Nova Apps',
+        focusable: true,
+        onPressed: () => _openAppDrawer(context),
       ),
       const SizedBox(width: 8),
       _NovaQuickCircle(

@@ -207,15 +207,78 @@ void main() {
       settingsService,
     );
 
-    // The two new quick actions (Wi-Fi and system settings) are now part of
-    // the top-row D-pad traversal before the Nova settings button.
-    for (var i = 0; i < 5; i++) {
+    // The page, Wi-Fi, Android settings, and Nova Apps shortcuts are traversed
+    // before reaching the Nova settings button.
+    for (var i = 0; i < 6; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
 
     expect(find.byType(SettingsPanelPage), findsOneWidget);
+  });
+
+  testWidgets("Nova Apps opens a searchable alphabetical app drawer", (
+    tester,
+  ) async {
+    final wallpaperService = MockWallpaperService();
+    final appsService = MockAppsService();
+    final settingsService = MockSettingsService();
+    final alpha = fakeApp(
+      packageName: "com.example.alpha",
+      name: "Alpha",
+    );
+    final beta = fakeApp(
+      packageName: "com.example.beta",
+      name: "Beta",
+    );
+    final zeta = fakeApp(
+      packageName: "com.example.zeta",
+      name: "Zeta",
+    );
+
+    when(appsService.initialized).thenReturn(true);
+    when(appsService.categoriesWithApps).thenReturn([]);
+    when(appsService.applications).thenReturn([zeta, beta, alpha]);
+    when(wallpaperService.wallpaperBytes).thenReturn(null);
+    when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
+    when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
+    when(appsService.launchApp(beta)).thenAnswer((_) async {});
+
+    await _pumpWidgetWithProviders(
+      tester,
+      wallpaperService,
+      appsService,
+      settingsService,
+    );
+
+    await tester.tap(find.byTooltip("Nova Apps"));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Todas las aplicaciones"), findsOneWidget);
+    expect(find.text("Alpha"), findsOneWidget);
+    expect(find.text("Beta"), findsOneWidget);
+    expect(find.text("Zeta"), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text("Alpha")).dx,
+      lessThan(tester.getTopLeft(find.text("Beta")).dx),
+    );
+    expect(
+      tester.getTopLeft(find.text("Beta")).dx,
+      lessThan(tester.getTopLeft(find.text("Zeta")).dx),
+    );
+
+    await tester.enterText(find.byType(TextField), "bet");
+    await tester.pumpAndSettle();
+    expect(find.text("Alpha"), findsNothing);
+    expect(find.text("Beta"), findsOneWidget);
+    expect(find.text("Zeta"), findsNothing);
+
+    await tester.tap(find.text("Beta"));
+    await tester.pumpAndSettle();
+    verify(appsService.launchApp(beta)).called(1);
+    expect(find.text("Todas las aplicaciones"), findsNothing);
   });
 
   testWidgets("Pressing select on app opens ApplicationInfoPanel", (
@@ -782,7 +845,7 @@ void main() {
     expect(Focus.of(tv1!).hasFocus, isTrue);
 
     // Traverse the page pill, Wi-Fi, and Android shortcuts before Nova settings.
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 6; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     }
 
