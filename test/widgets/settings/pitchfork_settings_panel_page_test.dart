@@ -60,6 +60,24 @@ void main() {
     expect(find.text("Botón Inicio"), findsNothing);
   });
 
+  testWidgets("'Search settings' accepts English aliases", (tester) async {
+    final settingsService = MockSettingsService();
+    final appsService = MockAppsService();
+    when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
+
+    await _pumpWidgetWithProviders(tester, settingsService, appsService);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), "remote");
+    await tester.tap(find.text("Buscar"));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Botones del mando"), findsOneWidget);
+    expect(find.text("Entradas de TV"), findsNothing);
+  });
+
   testWidgets("'TV Inputs' navigates to TvInputsPanelPage", (tester) async {
     final settingsService = MockSettingsService();
     final appsService = MockAppsService();
@@ -272,8 +290,6 @@ void main() {
       );
 
       await _tapSetting(tester, "Guardar ajustes");
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
 
       expect(find.text("¿Guardar una copia?"), findsNothing);
       expect(find.text("Permiso de almacenamiento necesario"), findsOneWidget);
@@ -309,8 +325,6 @@ void main() {
       );
 
       await _tapSetting(tester, "Guardar ajustes");
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
 
       expect(find.text("¿Guardar una copia?"), findsNothing);
       expect(find.text("Permiso de almacenamiento necesario"), findsNothing);
