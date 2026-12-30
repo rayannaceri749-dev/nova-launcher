@@ -115,28 +115,12 @@ class FLauncher extends StatelessWidget {
 
   AppBar _appBar(BuildContext context) => AppBar(
     automaticallyImplyLeading: false,
-    titleSpacing: 28,
-    title: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
-        color: const Color(0xB3134D91),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
-        boxShadow: [BoxShadow(color: const Color(0xFF168BFF).withValues(alpha: 0.16), blurRadius: 18)],
-      ),
-      child: const Text('NOVA', style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w800, fontSize: 17)),
-    ),
+    titleSpacing: 0,
+    title: const SizedBox.shrink(),
     actions: [
-      _NovaQuickCircle(
-        icon: Icons.wifi_rounded,
-        tooltip: 'Wi-Fi',
-        onPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openWifiSettings'),
-      ),
-      const SizedBox(width: 8),
-      _NovaQuickCircle(
-        icon: Icons.android_rounded,
-        tooltip: 'Ajustes del sistema',
-        onPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openSettings'),
+      _NovaQuickGroup(
+        onWifiPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openWifiSettings'),
+        onSystemPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openSettings'),
       ),
       const SizedBox(width: 8),
       _NovaQuickCircle(
@@ -223,6 +207,56 @@ class _AppsBody extends StatelessWidget {
   );
 }
 
+
+class _NovaQuickGroup extends StatelessWidget {
+  final VoidCallback onWifiPressed;
+  final VoidCallback onSystemPressed;
+
+  const _NovaQuickGroup({
+    required this.onWifiPressed,
+    required this.onSystemPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Container(
+      height: 42,
+      decoration: BoxDecoration(
+        color: const Color(0xA61C5CA4),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0x55FFFFFF), Color(0x102B8DFF)],
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _groupAction(Icons.wifi_rounded, 'Wi-Fi', onWifiPressed),
+          Container(width: 1, height: 22, color: Colors.white.withValues(alpha: 0.28)),
+          _groupAction(Icons.android_rounded, 'Ajustes del sistema', onSystemPressed),
+        ],
+      ),
+    ),
+  );
+
+  Widget _groupAction(IconData icon, String tooltip, VoidCallback action) =>
+      Tooltip(
+        message: tooltip,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: action,
+          child: SizedBox(
+            width: 44,
+            height: 42,
+            child: Icon(icon, color: Colors.white, size: 21),
+          ),
+        ),
+      );
+}
 
 class _NovaQuickCircle extends StatelessWidget {
   final IconData icon;
