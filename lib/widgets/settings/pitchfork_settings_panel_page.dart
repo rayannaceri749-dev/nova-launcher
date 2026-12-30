@@ -40,6 +40,48 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
     return query.isEmpty || title.toLowerCase().contains(query) || subtitle.toLowerCase().contains(query);
   }
 
+  Future<void> _openSearchDialog() async {
+    final previousQuery = _searchQuery;
+    final controller = TextEditingController(text: previousQuery);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text("Buscar ajustes"),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textInputAction: TextInputAction.search,
+          onChanged: (value) {
+            if (mounted) {
+              setState(() => _searchQuery = value);
+            }
+          },
+          onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+          decoration: const InputDecoration(
+            hintText: "Buscar ajustes…",
+            prefixIcon: Icon(Icons.search),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text("Cancelar"),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text),
+            child: const Text("Buscar"),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _searchQuery = result ?? previousQuery);
+  }
+
   Widget _heading(BuildContext context, String title) => Padding(
     padding: const EdgeInsets.fromLTRB(10, 12, 10, 5),
     child: Align(alignment: Alignment.centerLeft, child: Text(title.toUpperCase(),
@@ -72,31 +114,53 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
           Text("Ajustes de Nova Launcher",
             style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
-          TextField(
-            autofocus: false,
-            textInputAction: TextInputAction.search,
-            onChanged: (value) => setState(() => _searchQuery = value),
-            decoration: InputDecoration(
-              hintText: "Buscar ajustes…",
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchQuery.isEmpty ? null : IconButton(
-                tooltip: "Borrar búsqueda",
-                onPressed: () => setState(() => _searchQuery = ""),
-                icon: const Icon(Icons.close),
+          Row(
+            children: [
+              Expanded(
+                child: Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest
+                      .withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: _openSearchDialog,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.search,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _searchQuery.isEmpty
+                                  ? "Buscar ajustes…"
+                                  : _searchQuery,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                          if (_searchQuery.isEmpty)
+                            const Icon(Icons.keyboard_return, size: 18),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              filled: true,
-              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
-              ),
-              isDense: true,
-            ),
+              if (_searchQuery.isNotEmpty)
+                IconButton(
+                  tooltip: "Borrar búsqueda",
+                  onPressed: () => setState(() => _searchQuery = ""),
+                  icon: const Icon(Icons.close),
+                ),
+            ],
           ),
           const SizedBox(height: 8),
           if (_searchQuery.isEmpty ||
