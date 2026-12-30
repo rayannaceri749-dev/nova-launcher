@@ -165,6 +165,8 @@ class SettingsBackupService {
         'use24HourTimeFormat': _settingsService.use24HourTimeFormat,
         'appHighlightAnimationEnabled':
             _settingsService.appHighlightAnimationEnabled,
+        'removeAppIconLiquidGlass':
+            _settingsService.removeAppIconLiquidGlass,
         'gradientUuid': _settingsService.gradientUuid,
         'picsumPhotoId': _settingsService.picsumPhotoId,
         'picsumGrayscale': _settingsService.picsumGrayscale,
@@ -232,6 +234,9 @@ class SettingsBackupService {
     await _settingsService.setUse24HourTimeFormat(backup.use24HourTimeFormat);
     await _settingsService.setAppHighlightAnimationEnabled(
       backup.appHighlightAnimationEnabled,
+    );
+    await _settingsService.setRemoveAppIconLiquidGlass(
+      backup.removeAppIconLiquidGlass,
     );
     final gradientUuid = backup.gradientUuid;
     if (gradientUuid != null) {
@@ -321,6 +326,7 @@ class SettingsBackupService {
 class _ParsedBackup {
   final bool use24HourTimeFormat;
   final bool appHighlightAnimationEnabled;
+  final bool removeAppIconLiquidGlass;
   final String? gradientUuid;
   final int? picsumPhotoId;
   final bool picsumGrayscale;
@@ -334,6 +340,7 @@ class _ParsedBackup {
   _ParsedBackup({
     required this.use24HourTimeFormat,
     required this.appHighlightAnimationEnabled,
+    required this.removeAppIconLiquidGlass,
     required this.gradientUuid,
     required this.picsumPhotoId,
     required this.picsumGrayscale,
@@ -353,6 +360,8 @@ class _ParsedBackup {
       use24HourTimeFormat: settingsMap['use24HourTimeFormat'] as bool,
       appHighlightAnimationEnabled:
           settingsMap['appHighlightAnimationEnabled'] as bool,
+      removeAppIconLiquidGlass:
+          settingsMap['removeAppIconLiquidGlass'] as bool? ?? false,
       gradientUuid: settingsMap['gradientUuid'] as String?,
       picsumPhotoId: settingsMap['picsumPhotoId'] as int?,
       picsumGrayscale: settingsMap['picsumGrayscale'] as bool,
