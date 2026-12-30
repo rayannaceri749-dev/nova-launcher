@@ -72,18 +72,23 @@ class RowByRowTraversalPolicy extends FocusTraversalPolicy
     }
 
     if (candidates.isEmpty && direction == TraversalDirection.right) {
-      // Reached the end of the row. This usually means "stay put" (e.g. the last item of a
-      // long row that already reaches the edge of the screen has nothing further right at all)
-      // -- except the header's settings icon, which sits above-and-to-the-right of the
-      // *topmost* app row specifically (there's no equivalent shortcut on the left, so this
-      // only applies to "right"), and should stay reachable from there. Look for something
-      // that is both above AND still to the right, rather than either falling through to
-      // Flutter's own built-in directional search (whose "nearest in that general direction"
-      // heuristics changed between Flutter versions, and silently started jumping down a row
-      // instead of up to the header) or a plain "nearest above" search (which would incorrectly
-      // jump to the row above for every other row too, not just the topmost one, since that's
-      // what "stays on the same row" tests for explicitly).
+      // At the end of a lower app row, preserve the original direct shortcut to
+      // Nova settings. On the top app row, expose the new quick actions in order
+      // (Wi-Fi, Android settings, then Nova settings).
+      final hasAppRowAbove = nodes.any(
+        (node) =>
+            !_isNovaHeaderAction(node) &&
+            node.rect.center.dy.round() < currentNode.rect.center.dy.round(),
+      );
       candidates = searcher.findCandidatesAboveOnSameSide(nodes, currentNode);
+      if (hasAppRowAbove) {
+        for (final node in candidates) {
+          if (node.debugLabel == 'nova-settings-button') {
+            node.requestFocus();
+            return true;
+          }
+        }
+      }
     }
     if (candidates.isEmpty) {
       return super.inDirection(currentNode, direction);
