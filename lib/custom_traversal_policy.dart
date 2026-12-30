@@ -37,6 +37,7 @@ class RowByRowTraversalPolicy extends FocusTraversalPolicy
   bool _isNovaHeaderAction(FocusNode node) {
     final label = node.debugLabel;
     return label == 'nova-settings-button' ||
+        label == 'nova-apps-button' ||
         (label?.startsWith('nova-quick-') ?? false);
   }
 
