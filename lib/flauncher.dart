@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flauncher/custom_traversal_policy.dart';
@@ -24,6 +25,8 @@ import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
+import 'package:flauncher/widgets/nova_dashboard_page.dart';
+import 'package:flauncher/widgets/nova_screensaver_view.dart';
 import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/time_widget.dart';
@@ -32,60 +35,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-class FLauncher extends StatelessWidget {
-  // How far down the category list's resting (unscrolled) position sits -- the original, pre-
-  // transparency gap (16 padding + the app bar's own default height). Hardcoded rather than
-  // derived from the app bar below on purpose: extendBodyBehindAppBar means the app bar floats
-  // over the content instead of reserving space for it, so nothing here actually depends on the
-  // app bar's own height -- shrinking that bar was only ever about reclaiming space for content,
-  // which transparency already solved, so the bar itself is back to its original size/alignment.
+class FLauncher extends StatefulWidget {
   static const double _categoriesTopGap = 16 + kToolbarHeight;
 
   @override
-  Widget build(BuildContext context) => FocusTraversalGroup(
-    policy: RowByRowTraversalPolicy(),
-    child: TvInputTrigger(
-      child: Stack(
-        children: [
-          Consumer<WallpaperService>(
-            builder: (_, wallpaper, _) => AnimatedSwitcher(
-              duration: const Duration(milliseconds: 500),
-              // A plain linear cross-fade has both layers partially transparent around the
-              // midpoint, letting the dark canvas beneath bleed through as a brightness dip.
-              // Confining each curve to the first half of its own [0,1] range means the
-              // incoming photo reaches full opacity by the midpoint and the outgoing one only
-              // starts fading (invisibly, since it's now hidden under an opaque top layer)
-              // after that -- at every instant at least one layer is fully opaque, so the
-              // background never shows through.
-              switchInCurve: const Interval(0.0, 0.5, curve: Curves.easeIn),
-              switchOutCurve: const Interval(0.0, 0.5, curve: Curves.easeOut),
-              child: KeyedSubtree(
-                key: ValueKey(wallpaper.wallpaperVersion),
-                child: _wallpaper(
-                  context,
-                  wallpaper.wallpaperBytes,
-                  wallpaper.gradient.gradient,
-                ),
-              ),
-            ),
-          ),
-          const Positioned.fill(child: IgnorePointer(child: _NovaBlueAtmosphere())),
-          Scaffold(
-            backgroundColor: Colors.transparent,
-            extendBodyBehindAppBar: true,
-            appBar: _appBar(context),
-            body: Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
-              child: Consumer<AppsService>(
-                builder: (context, appsService, _) =>
-                    _AppsBody(appsService: appsService),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+  State<FLauncher> createState() => _FLauncherState();
 
   static Widget _categories(List<CategoryWithApps> categoriesWithApps) =>
       Column(
@@ -112,12 +66,119 @@ class FLauncher extends StatelessWidget {
           }
         }).toList(),
       );
+}
+
+class _FLauncherState extends State<FLauncher> {
+  Timer? _inactivityTimer;
+  bool _screensaverVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startInactivityTimer();
+  }
+
+  void _startInactivityTimer() {
+    _inactivityTimer?.cancel();
+    if (_screensaverVisible) return;
+    _inactivityTimer = Timer(const Duration(minutes: 1), () {
+      if (mounted) setState(() => _screensaverVisible = true);
+    });
+  }
+
+  void _handlePointerActivity() {
+    if (_screensaverVisible) {
+      _wakeFromScreensaver();
+    } else {
+      _startInactivityTimer();
+    }
+  }
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent) _startInactivityTimer();
+    return KeyEventResult.ignored;
+  }
+
+  void _wakeFromScreensaver() {
+    _inactivityTimer?.cancel();
+    if (mounted) setState(() => _screensaverVisible = false);
+    _startInactivityTimer();
+  }
+
+  Future<void> _openDashboard(BuildContext context) async {
+    _inactivityTimer?.cancel();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const NovaDashboardPage(),
+      ),
+    );
+    if (mounted) _startInactivityTimer();
+  }
+
+  @override
+  void dispose() {
+    _inactivityTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: RowByRowTraversalPolicy(),
+    child: Focus(
+      canRequestFocus: false,
+      onKeyEvent: _handleKeyEvent,
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _handlePointerActivity(),
+        child: TvInputTrigger(
+          child: Stack(
+            children: [
+              Consumer<WallpaperService>(
+                builder: (_, wallpaper, _) => AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 500),
+                  switchInCurve: const Interval(0.0, 0.5, curve: Curves.easeIn),
+                  switchOutCurve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+                  child: KeyedSubtree(
+                    key: ValueKey(wallpaper.wallpaperVersion),
+                    child: _wallpaper(
+                      context,
+                      wallpaper.wallpaperBytes,
+                      wallpaper.gradient.gradient,
+                    ),
+                  ),
+                ),
+              ),
+              const Positioned.fill(child: IgnorePointer(child: _NovaBlueAtmosphere())),
+              Scaffold(
+                backgroundColor: Colors.transparent,
+                extendBodyBehindAppBar: true,
+                appBar: _appBar(context),
+                body: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                  child: Consumer<AppsService>(
+                    builder: (context, appsService, _) =>
+                        _AppsBody(appsService: appsService),
+                  ),
+                ),
+              ),
+              if (_screensaverVisible)
+                Positioned.fill(
+                  child: NovaScreensaverView(onWake: _wakeFromScreensaver),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   AppBar _appBar(BuildContext context) => AppBar(
     automaticallyImplyLeading: false,
     titleSpacing: 0,
     title: const SizedBox.shrink(),
     actions: [
+      _NovaPagePill(onPressed: () => _openDashboard(context)),
+      const SizedBox(width: 8),
       _NovaQuickGroup(
         onWifiPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openWifiSettings'),
         onSystemPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openSettings'),
@@ -158,7 +219,6 @@ class FLauncher extends StatelessWidget {
     );
   }
 }
-
 /// Bridges [AppsService.initialized] to the screen: while loading, an empty slot sits behind the
 /// wallpaper (no spinner -- a launch is normally fast enough that one would only ever flash
 /// briefly, and a slow one, e.g. a fresh install seeding default categories, is rare enough not to
@@ -207,6 +267,88 @@ class _AppsBody extends StatelessWidget {
   );
 }
 
+
+class _NovaPagePill extends StatefulWidget {
+  final VoidCallback onPressed;
+
+  const _NovaPagePill({required this.onPressed});
+
+  @override
+  State<_NovaPagePill> createState() => _NovaPagePillState();
+}
+
+class _NovaPagePillState extends State<_NovaPagePill> {
+  late final FocusNode _focusNode = FocusNode(debugLabel: 'nova-quick-page');
+  bool _hasFocus = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocus);
+  }
+
+  void _handleFocus() {
+    if (mounted && _hasFocus != _focusNode.hasFocus) {
+      setState(() => _hasFocus = _focusNode.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocus);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Material(
+      color: const Color(0xA61C5CA4),
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        focusNode: _focusNode,
+        canRequestFocus: true,
+        borderRadius: BorderRadius.circular(24),
+        onTap: widget.onPressed,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: _hasFocus
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.30),
+              width: _hasFocus ? 3.5 : 1,
+            ),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0x55FFFFFF), Color(0x102B8DFF)],
+            ),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.dashboard_outlined, color: Colors.white, size: 18),
+              SizedBox(width: 7),
+              Text(
+                'Pag 1 de 2',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 class _NovaQuickGroup extends StatelessWidget {
   final VoidCallback onWifiPressed;
