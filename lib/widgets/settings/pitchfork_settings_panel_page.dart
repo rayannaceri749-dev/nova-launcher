@@ -238,8 +238,16 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
   Future<bool> _ensureStorageAvailable(BuildContext context, SettingsBackupService service) async {
     if (await service.isStorageAvailable()) { return true; }
     if (!context.mounted) { return false; }
-    if (!await service.isStorageSupported()) {
-      await _showResultDialog(context, "Función no compatible", "Las copias de seguridad necesitan Android 11 o posterior.");
+    final storageSupported = await service.isStorageSupported();
+    if (!context.mounted) {
+      return false;
+    }
+    if (!storageSupported) {
+      await _showResultDialog(
+        context,
+        "Función no compatible",
+        "Las copias de seguridad necesitan Android 11 o posterior.",
+      );
       return false;
     }
     final opened = await showDialog<bool>(
@@ -261,8 +269,12 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
       ),
     );
     if (opened == true) {
-      final permissionSettingsOpened = await service.openStoragePermissionSettings();
-      if (!permissionSettingsOpened && context.mounted) {
+      final permissionSettingsOpened =
+          await service.openStoragePermissionSettings();
+      if (!context.mounted) {
+        return false;
+      }
+      if (!permissionSettingsOpened) {
         await _showResultDialog(
           context,
           "No se pudieron abrir los ajustes",
