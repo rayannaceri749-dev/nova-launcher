@@ -107,7 +107,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
     clipBehavior: Clip.antiAlias,
     child: ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      leading: Icon(icon, color: Colors.white),
       title: Text(title, style: Theme.of(context).textTheme.bodyMedium),
       subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
       trailing: const Icon(Icons.chevron_right),
