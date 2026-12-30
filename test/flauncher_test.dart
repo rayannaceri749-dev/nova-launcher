@@ -198,6 +198,7 @@ void main() {
       CategoryWithApps(fakeCategory(name: "Favorites", order: 0), []),
       CategoryWithApps(fakeCategory(name: "Applications", order: 1), []),
     ]);
+    when(appsService.applications).thenReturn([]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     await _pumpWidgetWithProviders(
@@ -209,7 +210,7 @@ void main() {
 
     // The page, Wi-Fi, Android settings, and Nova Apps shortcuts are traversed
     // before reaching the Nova settings button.
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 7; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -845,7 +846,7 @@ void main() {
     expect(Focus.of(tv1!).hasFocus, isTrue);
 
     // Traverse the page pill, Wi-Fi, and Android shortcuts before Nova settings.
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 7; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     }
 
