@@ -147,140 +147,142 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                 focusColor: Colors.transparent,
                 onTap: () => _onPressed(context, null),
                 onLongPress: () => _onLongPress(context, null),
-                child: widget.application.banner != null
-                    ? Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Ink.image(
-                            image: _cachedImage(
-                              context,
-                              widget.application.banner!,
-                            ),
-                            fit: BoxFit.cover,
+                child: Selector<SettingsService, bool>(
+                  selector: (_, service) =>
+                      service.removeAppIconLiquidGlass,
+                  builder: (context, removeGlass, _) {
+                    // Nova mode intentionally does not paint the Android TV
+                    // banner: many banners already contain the app logo, which
+                    // would leave a second copy underneath the Liquid Glass tile.
+                    if (!removeGlass) {
+                      return Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xE6102B49),
+                              Color(0xE617416B),
+                            ],
                           ),
-                          if (widget.application.icon != null)
-                            Positioned(
-                              left: 10,
-                              top: 10,
-                              child: IgnorePointer(
-                                child: Selector<SettingsService, bool>(
-                                  selector: (_, service) =>
-                                      service.removeAppIconLiquidGlass,
-                                  builder: (context, removeGlass, _) => Container(
-                                    width: 54,
-                                    height: 54,
-                                    padding: EdgeInsets.all(removeGlass ? 0 : 6),
-                                    decoration: removeGlass
-                                        ? null
-                                        : BoxDecoration(
-                                            borderRadius: BorderRadius.circular(13),
-                                            color: const Color(0xF0174A83),
-                                            border: Border.all(
-                                              color: Colors.white.withValues(alpha: 0.30),
-                                            ),
-                                            gradient: const LinearGradient(
-                                              begin: Alignment.topLeft,
-                                              end: Alignment.bottomRight,
-                                              colors: [
-                                                Color(0x66FFFFFF),
-                                                Color(0x222B8DFF),
-                                                Color(0x33205088),
-                                              ],
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.black.withValues(alpha: 0.18),
-                                                blurRadius: 8,
-                                                offset: const Offset(0, 3),
-                                              ),
-                                            ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 60,
+                              height: 60,
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: const Color(0xF0174A83),
+                                borderRadius: BorderRadius.circular(15),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.34),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.20),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0x66FFFFFF),
+                                      Color(0x222B8DFF),
+                                      Color(0x33205088),
+                                    ],
+                                  ),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: widget.application.icon != null
+                                      ? Image(
+                                          image: _cachedImage(
+                                            context,
+                                            widget.application.icon!,
                                           ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(
-                                        removeGlass ? 0 : 8,
-                                      ),
-                                      child: Image(
+                                          fit: BoxFit.contain,
+                                        )
+                                      : const Icon(
+                                          Icons.apps,
+                                          color: Colors.white,
+                                          size: 32,
+                                        ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                widget.application.name,
+                                style: Theme.of(context).textTheme.bodySmall,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    // With Liquid Glass disabled, restore Pitchfork's original
+                    // banner/icon presentation instead of overlaying both.
+                    if (widget.application.banner != null) {
+                      return Ink.image(
+                        image: _cachedImage(
+                          context,
+                          widget.application.banner!,
+                        ),
+                        fit: BoxFit.cover,
+                      );
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: Container(
+                              margin: const EdgeInsets.all(3),
+                              child: ClipRRect(
+                                child: widget.application.icon != null
+                                    ? Image(
                                         image: _cachedImage(
                                           context,
                                           widget.application.icon!,
                                         ),
                                         fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                        height: double.infinity,
+                                      )
+                                    : const Icon(Icons.apps),
                               ),
                             ),
+                          ),
+                          Flexible(
+                            flex: 3,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Text(
+                                widget.application.name,
+                                style: Theme.of(context).textTheme.bodySmall,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 3,
+                              ),
+                            ),
+                          ),
                         ],
-                      )
-                    : Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: 2,
-                              child: Selector<SettingsService, bool>(
-                                selector: (_, service) =>
-                                    service.removeAppIconLiquidGlass,
-                                builder: (context, removeGlass, _) => Container(
-                                  margin: const EdgeInsets.all(3),
-                                  padding: EdgeInsets.all(removeGlass ? 0 : 7),
-                                  decoration: removeGlass
-                                      ? null
-                                      : BoxDecoration(
-                                          borderRadius: BorderRadius.circular(13),
-                                          color: const Color(0xF0174A83),
-                                          border: Border.all(
-                                            color: Colors.white.withValues(alpha: 0.30),
-                                          ),
-                                          gradient: const LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: [
-                                              Color(0x66FFFFFF),
-                                              Color(0x222B8DFF),
-                                              Color(0x33205088),
-                                            ],
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black.withValues(alpha: 0.18),
-                                              blurRadius: 8,
-                                              offset: const Offset(0, 3),
-                                            ),
-                                          ],
-                                        ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(
-                                      removeGlass ? 0 : 8,
-                                    ),
-                                    child: Ink.image(
-                                      image: _cachedImage(
-                                        context,
-                                        widget.application.icon!,
-                                      ),
-                                      fit: BoxFit.contain,
-                                      height: double.infinity,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Flexible(
-                              flex: 3,
-                              child: Padding(
-                                padding: EdgeInsets.only(left: 8),
-                                child: Text(
-                                  widget.application.name,
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 3,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
+                    );
+                  },
+                ),
               ),
               // Small, subtle glass reflection in the top-right corner.
               Positioned(
