@@ -5,7 +5,6 @@
  */
 
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flauncher/app_log.dart';
 import 'package:flauncher/picsum_service.dart';
