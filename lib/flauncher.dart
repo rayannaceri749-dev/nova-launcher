@@ -264,21 +264,19 @@ class _NovaQuickAction extends StatefulWidget {
 }
 
 class _NovaQuickActionState extends State<_NovaQuickAction> {
-  late final FocusNode _focusNode = FocusNode();
-
-  @override
-  void dispose() {
-    _focusNode.dispose();
-    super.dispose();
-  }
+  bool _hasFocus = false;
 
   @override
   Widget build(BuildContext context) => Tooltip(
     message: widget.tooltip,
-    child: AnimatedBuilder(
-      animation: _focusNode,
-      builder: (context, _) => InkWell(
-        focusNode: _focusNode,
+    child: Focus(
+      canRequestFocus: false,
+      onFocusChange: (hasFocus) {
+        if (_hasFocus != hasFocus) {
+          setState(() => _hasFocus = hasFocus);
+        }
+      },
+      child: InkWell(
         canRequestFocus: true,
         focusColor: Colors.transparent,
         customBorder: const CircleBorder(),
@@ -290,8 +288,8 @@ class _NovaQuickActionState extends State<_NovaQuickAction> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: _focusNode.hasFocus ? Colors.white : Colors.transparent,
-              width: _focusNode.hasFocus ? 3.5 : 0,
+              color: _hasFocus ? Colors.white : Colors.transparent,
+              width: _hasFocus ? 3.5 : 0,
             ),
           ),
           child: Icon(widget.icon, color: Colors.white, size: 21),
