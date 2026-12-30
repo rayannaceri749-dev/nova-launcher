@@ -35,9 +35,15 @@ class PitchforkSettingsPanelPage extends StatefulWidget {
 class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage> {
   String _searchQuery = "";
 
-  bool _matches(String title, String subtitle) {
+  bool _matches(String title, String subtitle, [List<String> englishTerms = const []]) {
     final query = _searchQuery.trim().toLowerCase();
-    return query.isEmpty || title.toLowerCase().contains(query) || subtitle.toLowerCase().contains(query);
+    if (query.isEmpty) {
+      return true;
+    }
+    final searchableText = <String>[title, subtitle, ...englishTerms]
+        .join(" ")
+        .toLowerCase();
+    return searchableText.contains(query);
   }
 
   Future<void> _openSearchDialog() async {
@@ -164,28 +170,28 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
           ),
           const SizedBox(height: 8),
           if (_searchQuery.isEmpty ||
-              _matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas") ||
-              _matches("Botón Inicio", "Configura Nova como destino del botón Inicio") ||
-              _matches("Botones del mando", "Asigna botones del mando a tus aplicaciones"))
+              _matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas", ["tv inputs", "hdmi inputs", "inputs"]) ||
+              _matches("Botón Inicio", "Configura Nova como destino del botón Inicio", ["home button", "home key", "launcher button"]) ||
+              _matches("Botones del mando", "Asigna botones del mando a tus aplicaciones", ["remote buttons", "remote control", "controller", "gamepad", "remote"]))
             _heading(context, "Dispositivo y mando"),
-          if (_matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas"))
+          if (_matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas", ["tv inputs", "hdmi inputs", "inputs"]))
             _action(context, Icons.settings_input_hdmi, "Entradas de TV",
               "Configura los accesos a HDMI y otras entradas",
               () => Navigator.of(context).pushNamed(TvInputsPanelPage.routeName)),
-          if (_matches("Botón Inicio", "Configura Nova como destino del botón Inicio"))
+          if (_matches("Botón Inicio", "Configura Nova como destino del botón Inicio", ["home button", "home key", "launcher button"]))
             _action(context, Icons.home_outlined, "Botón Inicio",
               "Configura Nova como destino del botón Inicio",
               () => context.read<AppsService>().openAccessibilitySettings()),
-          if (_matches("Botones del mando", "Asigna botones del mando a tus aplicaciones"))
+          if (_matches("Botones del mando", "Asigna botones del mando a tus aplicaciones", ["remote buttons", "remote control", "controller", "gamepad", "remote"]))
             _action(context, Icons.gamepad_outlined, "Botones del mando",
               "Asigna botones del mando a tus aplicaciones",
               () => Navigator.of(context).pushNamed(ButtonMappingPanelPage.routeName)),
           if (_searchQuery.isEmpty ||
-              _matches("Formato de 24 horas", "Muestra la hora en formato 00:00") ||
-              _matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones") ||
-              _matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales"))
+              _matches("Formato de 24 horas", "Muestra la hora en formato 00:00", ["24 hour format", "time format", "clock"]) ||
+              _matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones", ["selection animation", "highlight animation", "focus animation"]) ||
+              _matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales", ["disable liquid glass", "app icons", "glass icons", "original icons"]))
             _heading(context, "Apariencia"),
-          if (_matches("Formato de 24 horas", "Muestra la hora en formato 00:00"))
+          if (_matches("Formato de 24 horas", "Muestra la hora en formato 00:00", ["24 hour format", "time format", "clock"]))
             Card(
             child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -197,7 +203,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
               dense: true,
             ),
           ),
-          if (_matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones"))
+          if (_matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones", ["selection animation", "highlight animation", "focus animation"]))
             Card(
             child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -209,7 +215,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
               dense: true,
             ),
           ),
-          if (_matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales"))
+          if (_matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales", ["disable liquid glass", "app icons", "glass icons", "original icons"]))
             Card(
             child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -222,27 +228,27 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
             ),
           ),
           if (_searchQuery.isEmpty ||
-              _matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas") ||
-              _matches("Restaurar ajustes", "Recupera una copia de seguridad anterior"))
+              _matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas", ["backup", "back up", "save settings", "export settings"]) ||
+              _matches("Restaurar ajustes", "Recupera una copia de seguridad anterior", ["restore", "restore settings", "import settings"]))
             _heading(context, "Copia de seguridad"),
-          if (_matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas"))
+          if (_matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas", ["backup", "back up", "save settings", "export settings"]))
             _action(context, Icons.backup_outlined, "Guardar ajustes",
               "Guarda tus preferencias y categorías en Descargas",
               () => _backup(context)),
-          if (_matches("Restaurar ajustes", "Recupera una copia de seguridad anterior"))
+          if (_matches("Restaurar ajustes", "Recupera una copia de seguridad anterior", ["restore", "restore settings", "import settings"]))
             _action(context, Icons.restore_outlined, "Restaurar ajustes",
               "Recupera una copia de seguridad anterior",
               () => _restore(context)),
           if (_searchQuery.isNotEmpty &&
               ![
-                _matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas"),
-                _matches("Botón Inicio", "Configura Nova como destino del botón Inicio"),
-                _matches("Botones del mando", "Asigna botones del mando a tus aplicaciones"),
-                _matches("Formato de 24 horas", "Muestra la hora en formato 00:00"),
-                _matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones"),
-                _matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales"),
-                _matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas"),
-                _matches("Restaurar ajustes", "Recupera una copia de seguridad anterior"),
+                _matches("Entradas de TV", "Configura los accesos a HDMI y otras entradas", ["tv inputs", "hdmi inputs", "inputs"]),
+                _matches("Botón Inicio", "Configura Nova como destino del botón Inicio", ["home button", "home key", "launcher button"]),
+                _matches("Botones del mando", "Asigna botones del mando a tus aplicaciones", ["remote buttons", "remote control", "controller", "gamepad", "remote"]),
+                _matches("Formato de 24 horas", "Muestra la hora en formato 00:00", ["24 hour format", "time format", "clock"]),
+                _matches("Animación de selección", "Anima el resaltado de las tarjetas de aplicaciones", ["selection animation", "highlight animation", "focus animation"]),
+                _matches("Desactivar Liquid Glass en iconos", "Activa esta opción para volver a los iconos originales", ["disable liquid glass", "app icons", "glass icons", "original icons"]),
+                _matches("Guardar ajustes", "Guarda tus preferencias y categorías en Descargas", ["backup", "back up", "save settings", "export settings"]),
+                _matches("Restaurar ajustes", "Recupera una copia de seguridad anterior", ["restore", "restore settings", "import settings"]),
               ].any((matches) => matches))
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
