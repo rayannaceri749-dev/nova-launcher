@@ -21,6 +21,7 @@ on:
   push:
     branches:
       - main
+      - nova-blue-glass-ui
     paths-ignore:
       - "**.md"
       - "LICENSE"
