@@ -111,7 +111,7 @@ class _NovaScreensaverViewState extends State<NovaScreensaverView> {
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
                     ),
-                    child: const TimeWidget(),
+                    child: TimeWidget(),
                   ),
                 ),
               ),
