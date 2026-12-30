@@ -84,9 +84,11 @@ class _NovaAppDrawerState extends State<NovaAppDrawer> {
                 borderRadius: BorderRadius.circular(27),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+                  child: FocusTraversalGroup(
+                    policy: ReadingOrderTraversalPolicy(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                       Row(
                         children: [
                           Expanded(
@@ -212,9 +214,7 @@ class _NovaAppDrawerState extends State<NovaAppDrawer> {
                                       .floor()
                                       .clamp(4, 8)
                                       .toInt();
-                                  return FocusTraversalGroup(
-                                    policy: ReadingOrderTraversalPolicy(),
-                                    child: GridView.builder(
+                                  return GridView.builder(
                                       primary: false,
                                       padding: const EdgeInsets.fromLTRB(
                                         2,
@@ -241,12 +241,12 @@ class _NovaAppDrawerState extends State<NovaAppDrawer> {
                                                 filteredApplications[index],
                                             autofocus: index == 0,
                                           ),
-                                    ),
                                   );
                                 },
                               ),
                       ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
