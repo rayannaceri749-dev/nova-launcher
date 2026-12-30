@@ -174,7 +174,7 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                                         ? null
                                         : BoxDecoration(
                                             borderRadius: BorderRadius.circular(13),
-                                            color: const Color(0x663B8BD2),
+                                            color: const Color(0xF0174A83),
                                             border: Border.all(
                                               color: Colors.white.withValues(alpha: 0.30),
                                             ),
@@ -229,7 +229,7 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                                       ? null
                                       : BoxDecoration(
                                           borderRadius: BorderRadius.circular(13),
-                                          color: const Color(0x663B8BD2),
+                                          color: const Color(0xF0174A83),
                                           border: Border.all(
                                             color: Colors.white.withValues(alpha: 0.30),
                                           ),
