@@ -208,10 +208,21 @@ void main() {
       settingsService,
     );
 
-    // The page, Wi-Fi, Android settings, and Nova Apps shortcuts are traversed
-    // before reaching the Nova settings button.
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    // Focus the existing Nova settings action, then verify the TV remote's
+    // OK/Select key opens the panel. D-pad traversal is covered separately below.
+    final settingsIcon = find.byIcon(Icons.settings_outlined);
+    final settingsButton = find.ancestor(
+      of: settingsIcon,
+      matching: find.byType(InkWell),
+    );
+    expect(settingsButton, findsOneWidget);
+    final settingsFocusNode = tester
+        .widget<InkWell>(settingsButton)
+        .focusNode!;
+    settingsFocusNode.requestFocus();
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pump();
 
     expect(find.byType(SettingsPanelPage), findsOneWidget);
