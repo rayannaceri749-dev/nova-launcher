@@ -244,36 +244,61 @@ class _NovaQuickGroup extends StatelessWidget {
   );
 
   Widget _groupAction(IconData icon, String tooltip, VoidCallback action) =>
-      Tooltip(
-        message: tooltip,
-        child: Focus(
-          canRequestFocus: true,
-          child: Builder(
-            builder: (context) {
-              final focused = Focus.of(context).hasFocus;
-              return InkWell(
-                canRequestFocus: true,
-                focusColor: Colors.transparent,
-                customBorder: const CircleBorder(),
-                onTap: action,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 100),
-                  width: 44,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: focused ? Colors.white : Colors.transparent,
-                      width: focused ? 3.5 : 0,
-                    ),
-                  ),
-                  child: Icon(icon, color: Colors.white, size: 21),
-                ),
-              );
-            },
+      _NovaQuickAction(icon: icon, tooltip: tooltip, onPressed: action);
+
+}
+
+class _NovaQuickAction extends StatefulWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  const _NovaQuickAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  State<_NovaQuickAction> createState() => _NovaQuickActionState();
+}
+
+class _NovaQuickActionState extends State<_NovaQuickAction> {
+  late final FocusNode _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: widget.tooltip,
+    child: AnimatedBuilder(
+      animation: _focusNode,
+      builder: (context, _) => InkWell(
+        focusNode: _focusNode,
+        canRequestFocus: true,
+        focusColor: Colors.transparent,
+        customBorder: const CircleBorder(),
+        onTap: widget.onPressed,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          width: 44,
+          height: 42,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: _focusNode.hasFocus ? Colors.white : Colors.transparent,
+              width: _focusNode.hasFocus ? 3.5 : 0,
+            ),
           ),
+          child: Icon(widget.icon, color: Colors.white, size: 21),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _NovaQuickCircle extends StatelessWidget {
