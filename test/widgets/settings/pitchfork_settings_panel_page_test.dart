@@ -368,6 +368,7 @@ Future<void> _pumpWidgetWithProviders(
   AppsService appsService, {
   SettingsBackupService? settingsBackupService,
 }) async {
+  when(settingsService.removeAppIconLiquidGlass).thenReturn(false);
   await tester.pumpWidget(
     MultiProvider(
       providers: [
