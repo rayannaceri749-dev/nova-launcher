@@ -254,23 +254,21 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
             child: const Text("Cancelar"),
           ),
           TextButton(
-            onPressed: () async {
-              final result = await service.openStoragePermissionSettings();
-              if (dialogContext.mounted) {
-                Navigator.of(dialogContext).pop(result);
-              }
-            },
+            onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text("Abrir ajustes"),
           ),
         ],
       ),
     );
-    if (opened == false && context.mounted) {
-      await _showResultDialog(
-        context,
-        "No se pudieron abrir los ajustes",
-        "Concede el permiso de acceso a todos los archivos desde los ajustes de Android.",
-      );
+    if (opened == true) {
+      final permissionSettingsOpened = await service.openStoragePermissionSettings();
+      if (!permissionSettingsOpened && context.mounted) {
+        await _showResultDialog(
+          context,
+          "No se pudieron abrir los ajustes",
+          "Concede el permiso de acceso a todos los archivos desde los ajustes de Android.",
+        );
+      }
     }
     return false;
   }
