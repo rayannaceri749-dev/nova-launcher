@@ -386,12 +386,6 @@ class MockWallpaperService extends _i1.Mock implements _i11.WallpaperService {
       );
 
   @override
-  bool get removeAppIconLiquidGlass => (super.noSuchMethod(
-    Invocation.getter(#removeAppIconLiquidGlass),
-    returnValue: false,
-  ) as bool);
-
-  @override
   bool get hasListeners =>
       (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
           as bool);
@@ -783,6 +777,12 @@ class MockSettingsService extends _i1.Mock implements _i12.SettingsService {
   ) as bool);
 
   @override
+  @override
+  bool get removeAppIconLiquidGlass => (super.noSuchMethod(
+    Invocation.getter(#removeAppIconLiquidGlass),
+    returnValue: false,
+  ) as bool);
+
   bool get hasListeners =>
       (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
           as bool);
