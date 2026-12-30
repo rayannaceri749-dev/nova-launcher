@@ -105,7 +105,24 @@ mixin FLauncherGradients {
     ),
   );
 
+  static final novaAnimatedBlue = FLauncherGradient(
+    "nova-animated-blue-2026",
+    "Gradiente azul animado",
+    LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color(0xFF061B49),
+        Color(0xFF0756C9),
+        Color(0xFF168BFF),
+        Color(0xFF062A70),
+      ],
+      stops: [0.0, 0.38, 0.72, 1.0],
+    ),
+  );
+
   static List<FLauncherGradient> get all => [
+    novaAnimatedBlue,
     greatWhale,
     viciousStance,
     teenNotebook,
