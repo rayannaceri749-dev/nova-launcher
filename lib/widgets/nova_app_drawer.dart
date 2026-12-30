@@ -11,7 +11,7 @@
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// A translucent, searchable view of every installed application known to
@@ -232,11 +232,7 @@ class _NovaAppDrawerState extends State<NovaAppDrawer> {
                                       itemCount: filteredApplications.length,
                                       itemBuilder: (context, index) =>
                                           _NovaAppDrawerTile(
-                                            key: ValueKey(
-                                              'nova-app-' +
-                                                  filteredApplications[index]
-                                                      .packageName,
-                                            ),
+                                            key: ValueKey('nova-app-${filteredApplications[index].packageName}'),
                                             application:
                                                 filteredApplications[index],
                                             autofocus: index == 0,
@@ -280,7 +276,7 @@ class _NovaAppDrawerTileState extends State<_NovaAppDrawerTile> {
   void initState() {
     super.initState();
     _focusNode = FocusNode(
-      debugLabel: 'nova-app-' + widget.application.packageName,
+      debugLabel: 'nova-app-${widget.application.packageName}',
     );
     _focusNode.addListener(_handleFocusChange);
   }
@@ -311,7 +307,7 @@ class _NovaAppDrawerTileState extends State<_NovaAppDrawerTile> {
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
-        key: ValueKey('nova-app-' + widget.application.packageName),
+        key: ValueKey('nova-app-${widget.application.packageName}'),
         focusNode: _focusNode,
         autofocus: widget.autofocus,
         canRequestFocus: true,
