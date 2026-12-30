@@ -242,21 +242,36 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
       await _showResultDialog(context, "Función no compatible", "Las copias de seguridad necesitan Android 11 o posterior.");
       return false;
     }
-    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
-      title: const Text("Permiso de almacenamiento necesario"),
-      content: const Text("Nova necesita permiso para leer y guardar la copia en Descargas."),
-      actions: [
-        TextButton(autofocus: true, onPressed: () => Navigator.of(dialogContext).pop(), child: const Text("Cancelar")),
-        TextButton(onPressed: () async {
-          Navigator.of(dialogContext).pop();
-          final opened = await service.openStoragePermissionSettings();
-          if (!opened && context.mounted) {
-            await _showResultDialog(context, "No se pudieron abrir los ajustes",
-              "Concede el permiso de acceso a todos los archivos desde los ajustes de Android.");
-          }
-        }, child: const Text("Abrir ajustes")),
-      ],
-    ));
+    final opened = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text("Permiso de almacenamiento necesario"),
+        content: const Text("Nova necesita permiso para leer y guardar la copia en Descargas."),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text("Cancelar"),
+          ),
+          TextButton(
+            onPressed: () async {
+              final result = await service.openStoragePermissionSettings();
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop(result);
+              }
+            },
+            child: const Text("Abrir ajustes"),
+          ),
+        ],
+      ),
+    );
+    if (opened == false && context.mounted) {
+      await _showResultDialog(
+        context,
+        "No se pudieron abrir los ajustes",
+        "Concede el permiso de acceso a todos los archivos desde los ajustes de Android.",
+      );
+    }
     return false;
   }
 
