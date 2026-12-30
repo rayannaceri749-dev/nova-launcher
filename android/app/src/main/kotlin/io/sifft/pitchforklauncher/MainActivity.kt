@@ -28,6 +28,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Handler
+import android.os.StatFs
 import android.os.Looper
 import android.os.UserHandle
 import android.provider.Settings
@@ -92,6 +93,16 @@ class MainActivity : FlutterActivity() {
                 "launchApp" -> result.success(launchApp(call.arguments as String))
                 "openSettings" -> result.success(openSettings())
                 "openWifiSettings" -> result.success(openWifiSettings())
+                "getStorageInfo" -> {
+                    try {
+                        val stats = StatFs(android.os.Environment.getDataDirectory().path)
+                        val total = stats.totalBytes
+                        val free = stats.availableBytes
+                        result.success(mapOf("total" to total, "free" to free, "used" to (total - free)))
+                    } catch (e: Exception) {
+                        result.error("STORAGE_INFO", "Could not read device storage information", null)
+                    }
+                }
                 "openAccessibilitySettings" -> result.success(openAccessibilitySettings())
                 "openAppInfo" -> result.success(openAppInfo(call.arguments as String))
                 "uninstallApp" -> result.success(uninstallApp(call.arguments as String))
