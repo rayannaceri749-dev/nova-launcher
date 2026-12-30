@@ -68,14 +68,28 @@ class FLauncher extends StatefulWidget {
       );
 }
 
-class _FLauncherState extends State<FLauncher> {
+class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
   Timer? _inactivityTimer;
   bool _screensaverVisible = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _startInactivityTimer();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _inactivityTimer?.cancel();
+      if (_screensaverVisible && mounted) {
+        setState(() => _screensaverVisible = false);
+      }
+      _startInactivityTimer();
+    } else {
+      _inactivityTimer?.cancel();
+    }
   }
 
   void _startInactivityTimer() {
@@ -117,6 +131,7 @@ class _FLauncherState extends State<FLauncher> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _inactivityTimer?.cancel();
     super.dispose();
   }
