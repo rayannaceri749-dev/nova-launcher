@@ -185,6 +185,26 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                         ),
                       ),
               ),
+              // Lightweight Liquid Glass corner glint; no blur or extra image decode.
+              Positioned(
+                top: 0,
+                right: 0,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 76,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.only(topRight: Radius.circular(8), bottomLeft: Radius.circular(48)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: [Colors.white.withValues(alpha: 0.34), Colors.white.withValues(alpha: 0.08), Colors.transparent],
+                        stops: const [0, 0.42, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               if (_moving) ..._arrows(),
               IgnorePointer(
                 child: AnimatedOpacity(
