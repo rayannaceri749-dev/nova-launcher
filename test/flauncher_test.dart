@@ -207,9 +207,11 @@ void main() {
       settingsService,
     );
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    // The two new quick actions (Wi-Fi and system settings) are now part of
+    // the top-row D-pad traversal before the Nova settings button.
+    for (var i = 0; i < 5; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    }
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
 
@@ -779,8 +781,10 @@ void main() {
     expect(tv1, isNotNull);
     expect(Focus.of(tv1!).hasFocus, isTrue);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    // Traverse the two quick actions before reaching Nova settings.
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    }
 
     Element? settingsIcon = findSettingsIcon(tester);
     expect(settingsIcon, isNotNull);
