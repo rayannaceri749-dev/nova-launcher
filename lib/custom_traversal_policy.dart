@@ -34,6 +34,12 @@ class RowByRowTraversalPolicy extends FocusTraversalPolicy
     FocusNode currentNode,
   ) => descendants;
 
+  bool _isNovaHeaderAction(FocusNode node) {
+    final label = node.debugLabel;
+    return label == 'nova-settings-button' ||
+        (label?.startsWith('nova-quick-') ?? false);
+  }
+
   @override
   bool inDirection(FocusNode currentNode, TraversalDirection direction) {
     List<FocusNode>? nodes = currentNode.nearestScope?.traversalDescendants
@@ -44,6 +50,27 @@ class RowByRowTraversalPolicy extends FocusTraversalPolicy
 
     NodeSearcher searcher = NodeSearcher(direction);
     List<FocusNode> candidates = searcher.findCandidates(nodes, currentNode);
+
+    // From the top application row, Up should retain the launcher's established
+    // shortcut to Nova settings. The Wi-Fi and Android actions remain reachable
+    // horizontally from the end of the app row and from the settings button.
+    // Without this priority, spatial focus picks the nearer quick action and
+    // breaks the existing Up-to-settings path.
+    if (direction == TraversalDirection.up &&
+        !_isNovaHeaderAction(currentNode)) {
+      final hasContentAbove = candidates.any(
+        (node) => !_isNovaHeaderAction(node),
+      );
+      if (!hasContentAbove) {
+        for (final node in candidates) {
+          if (node.debugLabel == 'nova-settings-button') {
+            node.requestFocus();
+            return true;
+          }
+        }
+      }
+    }
+
     if (candidates.isEmpty && direction == TraversalDirection.right) {
       // Reached the end of the row. This usually means "stay put" (e.g. the last item of a
       // long row that already reaches the edge of the screen has nothing further right at all)
