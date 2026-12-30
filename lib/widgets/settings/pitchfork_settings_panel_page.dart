@@ -216,7 +216,8 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
 
   Future<void> _restore(BuildContext context) async {
     final backupService = context.read<SettingsBackupService>();
-    if (!await _ensureStorageAvailable(context, backupService) || !context.mounted) return;
+    if (!await _ensureStorageAvailable(context, backupService)) { return; }
+    if (!mounted) { return; }
     final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
       title: const Text("¿Restaurar los ajustes?"),
       content: Text("Se reemplazarán los ajustes, categorías, asignaciones del mando y fondo por la copia de Descargas/${SettingsBackupService.backupFileName}."),
@@ -225,7 +226,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
         TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text("Restaurar")),
       ],
     ));
-    if (confirmed != true || !context.mounted) return;
+    if (confirmed != true || !mounted) { return; }
     try {
       await backupService.importSettings();
       if (mounted) { await _showResultDialog(context, "Restauración completada", "Se han recuperado tus ajustes."); }
