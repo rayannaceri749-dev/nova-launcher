@@ -234,6 +234,7 @@ class _FLauncherState extends State<FLauncher> with WidgetsBindingObserver {
       _NovaQuickCircle(
         icon: Icons.apps_outlined,
         tooltip: 'Nova Apps',
+        debugLabel: 'nova-apps-button',
         focusable: true,
         onPressed: () => _openAppDrawer(context),
       ),
@@ -522,6 +523,7 @@ class _NovaQuickActionState extends State<_NovaQuickAction> {
 class _NovaQuickCircle extends StatefulWidget {
   final IconData icon;
   final String tooltip;
+  final String debugLabel;
   final VoidCallback onPressed;
   final bool focusable;
 
@@ -529,6 +531,7 @@ class _NovaQuickCircle extends StatefulWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.debugLabel = 'nova-settings-button',
     this.focusable = false,
   });
 
@@ -538,7 +541,7 @@ class _NovaQuickCircle extends StatefulWidget {
 
 class _NovaQuickCircleState extends State<_NovaQuickCircle> {
   late final FocusNode _focusNode = FocusNode(
-    debugLabel: 'nova-settings-button',
+    debugLabel: widget.debugLabel,
   );
 
   @override
