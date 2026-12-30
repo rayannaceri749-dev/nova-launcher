@@ -18,6 +18,7 @@
  */
 
 import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:flauncher/custom_traversal_policy.dart';
 import 'package:flauncher/database.dart';
@@ -29,6 +30,7 @@ import 'package:flauncher/widgets/category_row.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flauncher/widgets/time_widget.dart';
 import 'package:flauncher/widgets/tv_input_trigger.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -69,6 +71,7 @@ class FLauncher extends StatelessWidget {
               ),
             ),
           ),
+          const Positioned.fill(child: IgnorePointer(child: _NovaBlueAtmosphere())),
           Scaffold(
             backgroundColor: Colors.transparent,
             extendBodyBehindAppBar: true,
@@ -113,20 +116,38 @@ class FLauncher extends StatelessWidget {
       );
 
   AppBar _appBar(BuildContext context) => AppBar(
+    automaticallyImplyLeading: false,
+    titleSpacing: 28,
+    title: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xB3134D91),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+        boxShadow: [BoxShadow(color: const Color(0xFF168BFF).withValues(alpha: 0.16), blurRadius: 18)],
+      ),
+      child: const Text('NOVA', style: TextStyle(letterSpacing: 4, fontWeight: FontWeight.w800, fontSize: 17)),
+    ),
     actions: [
-      Align(
-        alignment: Alignment.center,
-        child: IconButton(
-          padding: EdgeInsets.all(2),
-          constraints: BoxConstraints(),
-          splashRadius: 20,
-          icon: Icon(Icons.settings_outlined, shadows: kOverlayTextShadows),
-          onPressed: () =>
-              showDialog(context: context, builder: (_) => SettingsPanel()),
-        ),
+      _NovaQuickCircle(
+        icon: Icons.wifi_rounded,
+        tooltip: 'Wi-Fi',
+        onPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openWifiSettings'),
+      ),
+      const SizedBox(width: 8),
+      _NovaQuickCircle(
+        icon: Icons.android_rounded,
+        tooltip: 'Ajustes del sistema',
+        onPressed: () => const MethodChannel('io.sifft.pitchforklauncher/method').invokeMethod('openSettings'),
+      ),
+      const SizedBox(width: 8),
+      _NovaQuickCircle(
+        icon: Icons.settings_rounded,
+        tooltip: 'Ajustes de Nova',
+        onPressed: () => showDialog(context: context, builder: (_) => SettingsPanel()),
       ),
       Padding(
-        padding: EdgeInsets.only(left: 16, right: 32),
+        padding: const EdgeInsets.only(left: 18, right: 28),
         child: Align(alignment: Alignment.center, child: TimeWidget()),
       ),
     ],
@@ -200,5 +221,68 @@ class _AppsBody extends StatelessWidget {
         FLauncher._categories(appsService.categoriesWithApps),
       ],
     ),
+  );
+}
+
+
+class _NovaQuickCircle extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  const _NovaQuickCircle({required this.icon, required this.tooltip, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Tooltip(
+      message: tooltip,
+      child: Material(
+        color: const Color(0xA61C5CA4),
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xAAFFFFFF), Color(0x102B8DFF)]),
+            ),
+            child: Icon(icon, size: 21, color: Colors.white),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _NovaBlueAtmosphere extends StatefulWidget {
+  const _NovaBlueAtmosphere();
+  @override
+  State<_NovaBlueAtmosphere> createState() => _NovaBlueAtmosphereState();
+}
+
+class _NovaBlueAtmosphereState extends State<_NovaBlueAtmosphere> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(seconds: 18))..repeat();
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) {
+      final t = _controller.value * 2 * 3.141592653589793;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment(-0.9 + 0.25 * math.sin(t), -1),
+            end: Alignment(0.9, 1),
+            colors: const [Color(0x332D9CFF), Color(0x221E56B8), Color(0x11102055)],
+          ),
+        ),
+      );
+    },
   );
 }
