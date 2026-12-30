@@ -34,6 +34,13 @@ class PitchforkSettingsPanelPage extends StatefulWidget {
 
 class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage> {
   String _searchQuery = "";
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   bool _matches(String title, String subtitle, [List<String> englishTerms = const []]) {
     final query = _searchQuery.trim().toLowerCase();
@@ -48,13 +55,16 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
 
   Future<void> _openSearchDialog() async {
     final previousQuery = _searchQuery;
-    final controller = TextEditingController(text: previousQuery);
+    _searchController.value = TextEditingValue(
+      text: previousQuery,
+      selection: TextSelection.collapsed(offset: previousQuery.length),
+    );
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text("Buscar ajustes"),
         content: TextField(
-          controller: controller,
+          controller: _searchController,
           autofocus: true,
           textInputAction: TextInputAction.search,
           onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
@@ -70,13 +80,12 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
           ),
           TextButton(
             onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text),
+                Navigator.of(dialogContext).pop(_searchController.text),
             child: const Text("Buscar"),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (!mounted) {
       return;
     }
