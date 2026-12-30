@@ -22,6 +22,7 @@ import 'package:flauncher/picsum_service.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/button_mapping_service.dart';
 import 'package:flauncher/providers/settings_backup_service.dart';
+import 'package:flauncher/providers/screensaver_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/tv_input_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
@@ -85,6 +86,10 @@ class FLauncherApp extends StatelessWidget {
         create: (_) => ButtonMappingService(_fLauncherChannel),
       ),
       ChangeNotifierProvider(create: (_) => TvInputService(_sharedPreferences)),
+      ChangeNotifierProvider(
+        create: (_) => NovaScreensaverService(_picsumService),
+        lazy: false,
+      ),
       ChangeNotifierProxyProvider<SettingsService, WallpaperService>(
         create: (_) => WallpaperService(
           _imagePicker,
