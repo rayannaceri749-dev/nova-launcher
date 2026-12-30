@@ -140,8 +140,9 @@ class FLauncher extends StatelessWidget {
       ),
       const SizedBox(width: 8),
       _NovaQuickCircle(
-        icon: Icons.settings_rounded,
+        icon: Icons.settings_outlined,
         tooltip: 'Ajustes de Nova',
+        focusable: true,
         onPressed: () => showDialog(context: context, builder: (_) => SettingsPanel()),
       ),
       Padding(
@@ -227,7 +228,13 @@ class _NovaQuickCircle extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
-  const _NovaQuickCircle({required this.icon, required this.tooltip, required this.onPressed});
+  final bool focusable;
+  const _NovaQuickCircle({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.focusable = false,
+  });
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -240,6 +247,7 @@ class _NovaQuickCircle extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
+          canRequestFocus: focusable,
           child: Container(
             width: 42,
             height: 42,
