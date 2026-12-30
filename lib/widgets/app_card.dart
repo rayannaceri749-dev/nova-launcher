@@ -161,12 +161,51 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                           children: [
                             Expanded(
                               flex: 2,
-                              child: Ink.image(
-                                image: _cachedImage(
-                                  context,
-                                  widget.application.icon!,
+                              child: Selector<SettingsService, bool>(
+                                selector: (_, service) =>
+                                    service.removeAppIconLiquidGlass,
+                                builder: (context, removeGlass, _) => Container(
+                                  margin: const EdgeInsets.all(3),
+                                  padding: EdgeInsets.all(removeGlass ? 0 : 7),
+                                  decoration: removeGlass
+                                      ? null
+                                      : BoxDecoration(
+                                          borderRadius: BorderRadius.circular(13),
+                                          color: const Color(0x663B8BD2),
+                                          border: Border.all(
+                                            color: Colors.white.withValues(alpha: 0.30),
+                                          ),
+                                          gradient: const LinearGradient(
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                            colors: [
+                                              Color(0x66FFFFFF),
+                                              Color(0x222B8DFF),
+                                              Color(0x33205088),
+                                            ],
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withValues(alpha: 0.18),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 3),
+                                            ),
+                                          ],
+                                        ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(
+                                      removeGlass ? 0 : 8,
+                                    ),
+                                    child: Ink.image(
+                                      image: _cachedImage(
+                                        context,
+                                        widget.application.icon!,
+                                      ),
+                                      fit: BoxFit.contain,
+                                      height: double.infinity,
+                                    ),
+                                  ),
                                 ),
-                                height: double.infinity,
                               ),
                             ),
                             Flexible(
