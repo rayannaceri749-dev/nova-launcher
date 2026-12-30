@@ -26,6 +26,7 @@ const _gradientUuidKey = "gradient_uuid";
 const _picsumPhotoIdKey = "picsum_photo_id";
 const _picsumGrayscaleKey = "picsum_grayscale";
 const _picsumBlurKey = "picsum_blur";
+const _removeAppIconLiquidGlassKey = "remove_app_icon_liquid_glass";
 
 class SettingsService extends ChangeNotifier {
   final SharedPreferences _sharedPreferences;
@@ -44,6 +45,10 @@ class SettingsService extends ChangeNotifier {
       _sharedPreferences.getBool(_picsumGrayscaleKey) ?? false;
 
   int? get picsumBlur => _sharedPreferences.getInt(_picsumBlurKey);
+
+  /// When true, app icons render without the Nova Liquid Glass container.
+  bool get removeAppIconLiquidGlass =>
+      _sharedPreferences.getBool(_removeAppIconLiquidGlassKey) ?? false;
 
   SettingsService(this._sharedPreferences);
 
@@ -76,6 +81,11 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setRemoveAppIconLiquidGlass(bool value) async {
+    await _sharedPreferences.setBool(_removeAppIconLiquidGlassKey, value);
+    notifyListeners();
+  }
+
   Future<void> setPicsumBlur(int? value) async {
     if (value == null) {
       await _sharedPreferences.remove(_picsumBlurKey);
@@ -95,6 +105,7 @@ class SettingsService extends ChangeNotifier {
     await _sharedPreferences.remove(_picsumPhotoIdKey);
     await _sharedPreferences.remove(_picsumGrayscaleKey);
     await _sharedPreferences.remove(_picsumBlurKey);
+    await _sharedPreferences.remove(_removeAppIconLiquidGlassKey);
     notifyListeners();
   }
 }
