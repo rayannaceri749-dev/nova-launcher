@@ -39,6 +39,8 @@ class FLauncherAboutDialog extends StatelessWidget {
       children: [
         Text("${packageInfo.version} (${packageInfo.buildNumber})", style: mutedStyle),
         const SizedBox(height: 8),
+        Text("Creado por Rayan Fetiti Naceri", style: textStyle.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
         Text("© 2021 Étienne Fesser\n© 2026 Yoram van de Velde", style: mutedStyle),
         const SizedBox(height: 24),
         RichText(text: TextSpan(style: textStyle, children: [
