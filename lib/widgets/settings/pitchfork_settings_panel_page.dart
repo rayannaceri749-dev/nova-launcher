@@ -85,7 +85,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
                 icon: const Icon(Icons.close),
               ),
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.55),
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
@@ -191,15 +191,16 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
 
   Future<void> _backup(BuildContext context) async {
     final backupService = context.read<SettingsBackupService>();
-    if (!await _ensureStorageAvailable(context, backupService) || !context.mounted) return;
+    if (!await _ensureStorageAvailable(context, backupService)) { return; }
+    if (!mounted) { return; }
     final confirmed = await _showBackupConfirmationDialog(context);
-    if (confirmed != true || !context.mounted) return;
+    if (confirmed != true || !mounted) { return; }
     try {
       await backupService.exportSettings();
-      if (context.mounted) await _showResultDialog(context, "Copia guardada",
-        "Los ajustes se han guardado en Descargas/${SettingsBackupService.backupFileName}.");
+      if (mounted) { await _showResultDialog(context, "Copia guardada",
+        "Los ajustes se han guardado en Descargas/${SettingsBackupService.backupFileName}."); }
     } on BackupException catch (e) {
-      if (context.mounted) await _showResultDialog(context, "Error al guardar", e.toString());
+      if (mounted) { await _showResultDialog(context, "Error al guardar", e.toString()); }
     }
   }
 
@@ -227,15 +228,15 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
     if (confirmed != true || !context.mounted) return;
     try {
       await backupService.importSettings();
-      if (context.mounted) await _showResultDialog(context, "Restauración completada", "Se han recuperado tus ajustes.");
+      if (mounted) { await _showResultDialog(context, "Restauración completada", "Se han recuperado tus ajustes."); }
     } on BackupException catch (e) {
-      if (context.mounted) await _showResultDialog(context, "Error al restaurar", e.toString());
+      if (mounted) { await _showResultDialog(context, "Error al restaurar", e.toString()); }
     }
   }
 
   Future<bool> _ensureStorageAvailable(BuildContext context, SettingsBackupService service) async {
-    if (await service.isStorageAvailable()) return true;
-    if (!context.mounted) return false;
+    if (await service.isStorageAvailable()) { return true; }
+    if (!mounted) { return false; }
     if (!await service.isStorageSupported()) {
       await _showResultDialog(context, "Función no compatible", "Las copias de seguridad necesitan Android 11 o posterior.");
       return false;
@@ -248,7 +249,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
         TextButton(onPressed: () async {
           Navigator.of(dialogContext).pop();
           final opened = await service.openStoragePermissionSettings();
-          if (!opened && context.mounted) {
+          if (!opened && mounted) {
             await _showResultDialog(context, "No se pudieron abrir los ajustes",
               "Concede el permiso de acceso a todos los archivos desde los ajustes de Android.");
           }
