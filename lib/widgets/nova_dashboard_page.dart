@@ -23,6 +23,7 @@ class _NovaDashboardPageState extends State<NovaDashboardPage> {
   static const _barcelonaLongitude = '2.1687';
 
   Timer? _refreshTimer;
+  Timer? _weatherRetryTimer;
   double? _temperature;
   int? _weatherCode;
   bool _weatherLoading = true;
@@ -43,42 +44,73 @@ class _NovaDashboardPageState extends State<NovaDashboardPage> {
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    _weatherRetryTimer?.cancel();
     super.dispose();
   }
 
   Future<void> _refreshWeather() async {
-    try {
-      final uri = Uri.https(
-        'api.open-meteo.com',
-        '/v1/forecast',
-        {
-          'latitude': _barcelonaLatitude,
-          'longitude': _barcelonaLongitude,
-          'current': 'temperature_2m,weather_code',
-          'timezone': 'Europe/Madrid',
-        },
-      );
-      final response = await http.get(uri).timeout(
-        const Duration(seconds: 10),
-      );
-      if (response.statusCode != 200) {
-        throw Exception('HTTP ${response.statusCode}');
+    _weatherRetryTimer?.cancel();
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final uri = Uri.https(
+          'api.open-meteo.com',
+          '/v1/forecast',
+          {
+            'latitude': _barcelonaLatitude,
+            'longitude': _barcelonaLongitude,
+            'current': 'temperature_2m,weather_code',
+            'timezone': 'Europe/Madrid',
+            'forecast_days': '1',
+          },
+        );
+        final response = await http
+            .get(uri, headers: const {'Accept': 'application/json'})
+            .timeout(const Duration(seconds: 20));
+        if (response.statusCode != 200) {
+          throw Exception('HTTP ${response.statusCode}');
+        }
+
+        final data = jsonDecode(utf8.decode(response.bodyBytes))
+            as Map<String, dynamic>;
+        // Open-Meteo's current conditions are returned under "current".
+        // Accept "current_weather" as a compatibility fallback as well.
+        final current = (data['current'] ?? data['current_weather'])
+            as Map<String, dynamic>?;
+        final temperature = current?['temperature_2m'] ??
+            current?['temperature'];
+        final weatherCode = current?['weather_code'] ??
+            current?['weathercode'];
+        if (temperature is! num || weatherCode is! num) {
+          throw const FormatException('Weather response is missing current values');
+        }
+
+        if (!mounted) return;
+        setState(() {
+          _temperature = temperature.toDouble();
+          _weatherCode = weatherCode.toInt();
+          _weatherLoading = false;
+          _weatherError = null;
+        });
+        return;
+      } catch (error) {
+        if (attempt == 2) {
+          if (!mounted) return;
+          setState(() {
+            _weatherLoading = false;
+            _weatherError = 'Sin conexión · Reintentar';
+          });
+          // Retry in the background so a temporary Wi-Fi/API outage does not
+          // leave the dashboard without weather until the next 20-minute poll.
+          _weatherRetryTimer = Timer(
+            const Duration(seconds: 30),
+            _refreshWeather,
+          );
+        } else {
+          await Future<void>.delayed(
+            Duration(seconds: attempt + 1),
+          );
+        }
       }
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final current = data['current'] as Map<String, dynamic>;
-      if (!mounted) return;
-      setState(() {
-        _temperature = (current['temperature_2m'] as num).toDouble();
-        _weatherCode = (current['weather_code'] as num).toInt();
-        _weatherLoading = false;
-        _weatherError = null;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _weatherLoading = false;
-        _weatherError = 'No se pudo cargar el clima';
-      });
     }
   }
 
@@ -236,6 +268,16 @@ class _NovaDashboardPageState extends State<NovaDashboardPage> {
                 _weatherDescription,
                 style: const TextStyle(color: Colors.white, fontSize: 16),
               ),
+              if (_weatherError != null)
+                TextButton.icon(
+                  onPressed: _refreshWeather,
+                  icon: const Icon(Icons.refresh_rounded, size: 17),
+                  label: const Text('Reintentar'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                  ),
+                ),
             ],
           ),
         ),
