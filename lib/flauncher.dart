@@ -235,27 +235,38 @@ class _NovaQuickGroup extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _groupAction(Icons.wifi_rounded, 'Wi-Fi', onWifiPressed),
+          _groupAction(Icons.wifi_rounded, 'Wi-Fi', 'nova-quick-wifi', onWifiPressed),
           Container(width: 1, height: 22, color: Colors.white.withValues(alpha: 0.28)),
-          _groupAction(Icons.android_rounded, 'Ajustes del sistema', onSystemPressed),
+          _groupAction(Icons.android_rounded, 'Ajustes del sistema', 'nova-quick-system', onSystemPressed),
         ],
       ),
     ),
   );
 
-  Widget _groupAction(IconData icon, String tooltip, VoidCallback action) =>
-      _NovaQuickAction(icon: icon, tooltip: tooltip, onPressed: action);
+  Widget _groupAction(
+    IconData icon,
+    String tooltip,
+    String debugLabel,
+    VoidCallback action,
+  ) => _NovaQuickAction(
+    icon: icon,
+    tooltip: tooltip,
+    debugLabel: debugLabel,
+    onPressed: action,
+  );
 
 }
 
 class _NovaQuickAction extends StatefulWidget {
   final IconData icon;
   final String tooltip;
+  final String debugLabel;
   final VoidCallback onPressed;
 
   const _NovaQuickAction({
     required this.icon,
     required this.tooltip,
+    required this.debugLabel,
     required this.onPressed,
   });
 
@@ -264,46 +275,60 @@ class _NovaQuickAction extends StatefulWidget {
 }
 
 class _NovaQuickActionState extends State<_NovaQuickAction> {
+  late final FocusNode _focusNode = FocusNode(debugLabel: widget.debugLabel);
   bool _hasFocus = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    if (_hasFocus != _focusNode.hasFocus && mounted) {
+      setState(() => _hasFocus = _focusNode.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Tooltip(
     message: widget.tooltip,
-    child: Focus(
-      canRequestFocus: false,
-      onFocusChange: (hasFocus) {
-        if (_hasFocus != hasFocus) {
-          setState(() => _hasFocus = hasFocus);
-        }
-      },
-      child: InkWell(
-        canRequestFocus: true,
-        focusColor: Colors.transparent,
-        customBorder: const CircleBorder(),
-        onTap: widget.onPressed,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 100),
-          width: 44,
-          height: 42,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: _hasFocus ? Colors.white : Colors.transparent,
-              width: _hasFocus ? 3.5 : 0,
-            ),
+    child: InkWell(
+      focusNode: _focusNode,
+      canRequestFocus: true,
+      focusColor: Colors.transparent,
+      customBorder: const CircleBorder(),
+      onTap: widget.onPressed,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 100),
+        width: 44,
+        height: 42,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: _hasFocus ? Colors.white : Colors.transparent,
+            width: _hasFocus ? 3.5 : 0,
           ),
-          child: Icon(widget.icon, color: Colors.white, size: 21),
         ),
+        child: Icon(widget.icon, color: Colors.white, size: 21),
       ),
     ),
   );
 }
 
-class _NovaQuickCircle extends StatelessWidget {
+class _NovaQuickCircle extends StatefulWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
   final bool focusable;
+
   const _NovaQuickCircle({
     required this.icon,
     required this.tooltip,
@@ -312,28 +337,48 @@ class _NovaQuickCircle extends StatelessWidget {
   });
 
   @override
+  State<_NovaQuickCircle> createState() => _NovaQuickCircleState();
+}
+
+class _NovaQuickCircleState extends State<_NovaQuickCircle> {
+  late final FocusNode _focusNode = FocusNode(
+    debugLabel: 'nova-settings-button',
+  );
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
     child: Tooltip(
-      message: tooltip,
+      message: widget.tooltip,
       child: Material(
         color: const Color(0xA61C5CA4),
         shape: const CircleBorder(),
         child: InkWell(
+          focusNode: _focusNode,
           customBorder: const CircleBorder(),
-          onTap: onPressed,
-          canRequestFocus: focusable,
+          onTap: widget.onPressed,
+          canRequestFocus: widget.focusable,
           child: Container(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xAAFFFFFF), Color(0x102B8DFF)]),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xAAFFFFFF), Color(0x102B8DFF)],
+              ),
             ),
             child: IconTheme.merge(
               data: const IconThemeData(color: Colors.white),
-              child: Icon(icon, size: 21),
+              child: Icon(widget.icon, size: 21),
             ),
           ),
         ),
