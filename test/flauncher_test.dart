@@ -781,8 +781,8 @@ void main() {
     expect(tv1, isNotNull);
     expect(Focus.of(tv1!).hasFocus, isTrue);
 
-    // Traverse the two quick actions before reaching Nova settings.
-    for (var i = 0; i < 4; i++) {
+    // Traverse the page pill, Wi-Fi, and Android shortcuts before Nova settings.
+    for (var i = 0; i < 5; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     }
 
