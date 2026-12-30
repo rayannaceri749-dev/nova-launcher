@@ -57,11 +57,6 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
           controller: controller,
           autofocus: true,
           textInputAction: TextInputAction.search,
-          onChanged: (value) {
-            if (mounted) {
-              setState(() => _searchQuery = value);
-            }
-          },
           onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
           decoration: const InputDecoration(
             hintText: "Buscar ajustes…",
@@ -128,6 +123,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
                       .withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(18),
                   child: InkWell(
+                    key: const Key("novaSettingsSearch"),
                     autofocus: true,
                     borderRadius: BorderRadius.circular(18),
                     onTap: _openSearchDialog,
