@@ -85,7 +85,7 @@ class _PitchforkSettingsPanelPageState extends State<PitchforkSettingsPanelPage>
                 icon: const Icon(Icons.close),
               ),
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.55),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
