@@ -185,21 +185,28 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
                         ),
                       ),
               ),
-              // Lightweight Liquid Glass corner glint; no blur or extra image decode.
+              // Small, subtle glass reflection in the top-right corner.
               Positioned(
                 top: 0,
                 right: 0,
                 child: IgnorePointer(
                   child: Container(
-                    width: 76,
-                    height: 48,
+                    width: 34,
+                    height: 15,
                     decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.only(topRight: Radius.circular(8), bottomLeft: Radius.circular(48)),
+                      borderRadius: const BorderRadius.only(
+                        topRight: Radius.circular(8),
+                        bottomLeft: Radius.circular(16),
+                      ),
                       gradient: LinearGradient(
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,
-                        colors: [Colors.white.withValues(alpha: 0.34), Colors.white.withValues(alpha: 0.08), Colors.transparent],
-                        stops: const [0, 0.42, 1],
+                        colors: [
+                          Colors.white.withValues(alpha: 0.18),
+                          Colors.white.withValues(alpha: 0.045),
+                          Colors.transparent,
+                        ],
+                        stops: const [0, 0.48, 1],
                       ),
                     ),
                   ),
