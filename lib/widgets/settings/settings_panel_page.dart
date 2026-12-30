@@ -34,7 +34,7 @@ class SettingsPanelPage extends StatelessWidget {
     padding: const EdgeInsets.only(left: 12, top: 14, bottom: 6),
     child: Row(
       children: [
-        Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
+        Icon(icon, size: 16, color: Colors.white),
         const SizedBox(width: 8),
         Text(title.toUpperCase(),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -57,7 +57,7 @@ class SettingsPanelPage extends StatelessWidget {
           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+        child: Icon(icon, color: Colors.white),
       ),
       title: Text(title, style: Theme.of(context).textTheme.bodyMedium),
       subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall,
