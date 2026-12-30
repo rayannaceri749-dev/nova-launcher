@@ -72,9 +72,11 @@ class _SettingsPanelState extends State<SettingsPanel> {
     },
     child: Scaffold(
       backgroundColor: Colors.transparent,
-      body: RightPanelDialog(
-        width: 350,
-        child: Navigator(
+      body: IconTheme.merge(
+        data: const IconThemeData(color: Colors.white),
+        child: RightPanelDialog(
+          width: 350,
+          child: Navigator(
           key: _navigatorKey,
           initialRoute: widget.initialRoute ?? SettingsPanelPage.routeName,
           onGenerateRoute: (settings) {
@@ -114,6 +116,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 );
             }
           },
+          ),
         ),
       ),
     ),
